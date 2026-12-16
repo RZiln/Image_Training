@@ -3,6 +3,8 @@ from tensorflow.keras import layers
 import json
 
 IMG_SIZE = (224, 224)
+BATCH_SIZE = 32
+TRAIN_IMAGE_COUNT = None  # Set to an integer to limit training images; None uses all.
 
 # Training dataset
 train_ds = tf.keras.utils.image_dataset_from_directory(
@@ -11,8 +13,11 @@ train_ds = tf.keras.utils.image_dataset_from_directory(
     subset="training",
     seed=42,
     image_size=IMG_SIZE,
-    batch_size=32
+    batch_size=BATCH_SIZE
 )
+
+if TRAIN_IMAGE_COUNT is not None:
+    train_ds = train_ds.unbatch().take(TRAIN_IMAGE_COUNT).batch(BATCH_SIZE)
 
 # Validation dataset
 val_ds = tf.keras.utils.image_dataset_from_directory(
@@ -21,7 +26,7 @@ val_ds = tf.keras.utils.image_dataset_from_directory(
     subset="validation",
     seed=42,
     image_size=IMG_SIZE,
-    batch_size=32
+    batch_size=BATCH_SIZE
 )
 
 # Save class names
@@ -66,7 +71,7 @@ loss, acc = model.evaluate(val_ds)
 print(f"\nAccuracy: {acc:.2%}")
 
 # Save trained model
-model.save("flower_model.keras")
+model.save(f"flower_model_imageCount{TRAIN_IMAGE_COUNT}_batchSize{BATCH_SIZE}.keras")
 
 print("Model saved as flower_model.keras")
 print("Classes saved as classes.json")
